@@ -21,6 +21,11 @@ available for the original site.
 
 ## MDMaestro Pipedrive Assessment
 
+The temporary site-wide HTTP Basic Auth gate uses server-only Vercel variables
+`SITE_GATE_USERNAME` and `SITE_GATE_PASSWORD` in Production and Preview. The
+gate covers pages, APIs, and static assets, and fails closed if either value is
+missing. Remove the gate only when MDMaestro is ready to be public.
+
 The assessment preview runs without Pipedrive credentials. Submitting without
 valid configuration returns a safe configuration error and does not save the
 assessment. To enable a local integration, create an ignored `.env` file in the

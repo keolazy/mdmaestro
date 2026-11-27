@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Button } from "@astryxdesign/core/Button";
-import { ProofImage } from "./proof-image";
 import { AssessmentForm } from "./assessment-form";
 
 export const metadata: Metadata = {
@@ -8,12 +7,6 @@ export const metadata: Metadata = {
   description:
     "MDMaestro helps Bangkok massage and health spas turn local interest into booked appointments with a practical lead follow-up system.",
 };
-
-const experienceImages = [
-  { label: "Dropbox reply", src: "/proof-reply-dropbox-v7.png" },
-  { label: "Crocs reply", src: "/proof-reply-crocs-v7.png" },
-  { label: "Forever21 reply", src: "/proof-reply-forever21-v7.png" },
-];
 
 export default function Home() {
   return (
@@ -124,23 +117,8 @@ export default function Home() {
       <section className="section experience-section" id="experience">
         <div className="section-heading">
           <p className="eyebrow">Relevant operator experience</p>
-          <h2>Experience building thoughtful outreach.</h2>
-          <p>Before MDMaestro, Nate built outbound messaging and follow-up for software and ecommerce teams. These examples show prior outreach experience; they are not spa results or a promise of outcomes.</p>
-        </div>
-        <div className="experience-proof">
-          <div className="experience-image">
-            <ProofImage
-              src="/proof-brand-replies-collage-v7.png"
-              alt="Examples of replies to previous outbound campaigns"
-              inspectable
-              inspectSrc="/proof-brand-replies-inspect-v2.png"
-              inspectImages={experienceImages}
-            />
-          </div>
-          <div className="experience-caption">
-            <strong>Prior campaign replies</strong>
-            <p>Selected correspondence from past campaigns. Results depend on the business, offer, and follow-up process.</p>
-          </div>
+          <h2>Hundreds of executive meetings. Now applied to local growth.</h2>
+          <p>Nate has experience generating hundreds of meetings with executives at companies including Nike, Forever 21, and Salesforce. We adapt that approach for clinics and spas: define clear customer profiles, then craft highly personalized, targeted messages across channels like social, email, WhatsApp, and LINE.</p>
         </div>
       </section>
 

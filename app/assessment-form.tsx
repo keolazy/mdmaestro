@@ -180,7 +180,7 @@ export function AssessmentForm() {
               {step === 0 && <>
                 {/* TODO: Add a Google Maps location picker for the spa location. */}
                 <p className="assessment-prompt">Tell us which spa and Bangkok area this is for.</p>
-                <label className="assessment-field">Spa or business name<input autoFocus value={answers.spaName} onChange={(e) => update("spaName", e.target.value)} autoComplete="organization" /></label>
+                <label className="assessment-field">Spa or business name<input value={answers.spaName} onChange={(e) => update("spaName", e.target.value)} autoComplete="organization" /></label>
                 <label className="assessment-field">Bangkok area<input value={answers.area} onChange={(e) => update("area", e.target.value)} placeholder="e.g. Ari, Sukhumvit, Silom" /></label>
               </>}
               {step === 1 && <>

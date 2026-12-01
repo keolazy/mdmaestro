@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   themeColor: "#F6F3ED",
 };
 
-const bookingUrl = "https://cal.com/nate-k-xw6mew/15min";
+const assessmentUrl = "/#assessment-form";
 
 export default function FoundingPartnerProgram() {
   return (
@@ -97,7 +97,7 @@ export default function FoundingPartnerProgram() {
         <section className={`${styles.closing} ${styles.wrap}`} aria-labelledby="closing-title">
           <p className={styles.eyebrow}>An invitation to build together</p>
           <h2 id="closing-title">Good partnerships<br /><em>begin with trust.</em></h2>
-          <a className={styles.buttonLink} href={bookingUrl}>Request a private introduction <span aria-hidden="true">↗</span></a>
+          <a className={styles.buttonLink} href={assessmentUrl}>Request a private introduction <span aria-hidden="true">↗</span></a>
           <p className={styles.closingNote}>No obligation. Limited founding partner availability.</p>
         </section>
       </main>

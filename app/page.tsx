@@ -18,7 +18,7 @@ export default function Home() {
           </a>
           <div className="nav-links">
             <a href="#how-it-works">How it works</a>
-            <a href="#pilot">The pilot</a>
+            <a href="/foundingpartnerprogram">The pilot</a>
             <Button className="md-button nav-cta" variant="primary" size="sm" label="Check your lead flow" href="#assessment-form" />
           </div>
         </nav>
@@ -33,7 +33,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Button className="md-button primary-button" variant="primary" size="lg" label="Check your lead flow" href="#assessment-form" />
-              <Button className="md-button secondary-button" variant="secondary" size="lg" label="See the Founding Partner Program" href="#pilot" />
+              <Button className="md-button secondary-button" variant="secondary" size="lg" label="See the Founding Partner Program" href="/foundingpartnerprogram" />
             </div>
             <p className="credibility-line">
               A practical, operator-led setup for independent spas in Bangkok.

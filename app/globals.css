@@ -1113,6 +1113,138 @@ h3 {
   }
 }
 
+/* Editorial visual system shared with the Founding Partner page. */
+.home-page {
+  --background: #f6f3ed;
+  --foreground: #292d25;
+  --ink: #292d25;
+  --muted: #707469;
+  --line: #d2cfc5;
+  --accent: #666c55;
+  --accent-soft: #dfe3d6;
+  --accent-dark: #4d5846;
+  --white: #fffefa;
+  --charcoal: #292d25;
+  color: var(--ink);
+  background: var(--background);
+}
+
+.home-page .hero-section {
+  background: radial-gradient(ellipse at 0 0, rgba(210, 218, 202, .42), transparent 42%), var(--background);
+}
+
+.home-page .nav-bar {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(52px, 7vw, 92px);
+  padding-bottom: 18px;
+}
+
+.home-page .brand-wordmark {
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -.055em;
+}
+
+.home-page .brand-wordmark span { color: var(--accent); }
+
+.home-page .nav-links { color: var(--muted); }
+
+.home-page .nav-links .nav-cta {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  border-radius: 0;
+  color: var(--accent-dark);
+  padding: 7px 0;
+}
+
+.home-page .hero-grid { align-items: center; }
+
+.home-page .eyebrow {
+  color: var(--accent-dark);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .15em;
+}
+
+.home-page .hero-copy h1,
+.home-page .section-heading h2,
+.home-page .pilot-copy h2,
+.home-page .cta-section h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+
+.home-page .hero-copy h1 { font-size: clamp(54px, 7vw, 92px); }
+.home-page .hero-copy h1 em,
+.home-page .section-heading h2 em { color: var(--accent); font-weight: 400; }
+.home-page .hero-lede,
+.home-page .section-heading p,
+.home-page .cta-section p { color: var(--muted); }
+
+.home-page .md-button { border-radius: 0 !important; }
+.home-page .md-button.primary-button { background: var(--accent) !important; }
+.home-page .md-button.secondary-button { border-color: var(--line) !important; }
+
+.home-page .campaign-panel {
+  border-radius: 0;
+  box-shadow: 14px 14px 0 var(--accent-soft);
+}
+
+.home-page .process-section {
+  background: var(--background);
+  padding-bottom: clamp(78px, 9vw, 120px);
+  padding-top: clamp(78px, 9vw, 120px);
+}
+
+.home-page .process-grid { gap: 0; }
+.home-page .process-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 24px 24px 18px 0;
+}
+.home-page .process-card + .process-card {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.home-page .process-card h3,
+.home-page .pilot-boundary h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.home-page .process-card > span { color: var(--accent); font-weight: 500; }
+
+.home-page .pilot-section { background: var(--charcoal); }
+.home-page .pilot-boundary { border-radius: 0; }
+.home-page .experience-section { background: var(--background); }
+.home-page .experience-proof,
+.home-page .experience-image { border-radius: 0; }
+
+.home-page .closing-section { padding-top: clamp(72px, 9vw, 112px); }
+.home-page .cta-section {
+  background: transparent;
+  border-radius: 0;
+  color: var(--ink);
+  padding: 0;
+}
+.home-page .cta-section .eyebrow,
+.home-page .cta-section h2 { color: var(--ink); }
+.home-page .cta-section h2 { font-size: clamp(42px, 5vw, 68px); }
+.home-page .cta-section p { margin-inline: auto; max-width: 760px; }
+.home-page .site-footer { border-top: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .home-page .process-card + .process-card { border-left: 0; padding-left: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signal-dash,
   .signal-pulse,

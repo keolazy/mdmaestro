@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main>
+    <main className="home-page">
       <section className="hero-section">
         <nav className="nav-bar" aria-label="Main navigation">
           <a className="brand" href="#top" aria-label="MDMaestro.ai home">

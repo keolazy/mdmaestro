@@ -1,5 +1,7 @@
 # MDMaestro Client Attribution and Booking Implementation Plan
 
+> **Status: Superseded as of 2026-12-01.** This older plan assumes a LINE-first handoff, manual booking confirmation, and a required client-specific Pipedrive workspace. Use the current client-product direction in `docs/superpowers/specs/2026-11-26-mdmaestro-pipedrive-pilot-design.md` and rewrite this plan before implementation.
+
 > **For agentic workers:** REQUIRED: Use superpowers:subagent-driven-development (if subagents available) or superpowers:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build one reusable, spa-configured consumer funnel that records attributable booking requests, hands customers to the spa's LINE channel, syncs operational leads to that spa's Pipedrive, and produces an evidence-labeled commission reconciliation trail.

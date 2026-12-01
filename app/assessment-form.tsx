@@ -178,7 +178,7 @@ export function AssessmentForm() {
           {calBookingPath ? (
             <div className="assessment-booking-embed">
               <Cal
-                calLink={`${calBookingPath}?name=${encodeURIComponent(answers.contactName)}${answers.contactMethod === "Email" && answers.email ? `&email=${encodeURIComponent(answers.email)}` : ""}`}
+                calLink={`${calBookingPath}?name=${encodeURIComponent(answers.contactName)}${answers.contactMethod === "Email" && answers.email ? `&email=${encodeURIComponent(answers.email)}` : ""}${submissionId.current ? `&metadata[submissionId]=${encodeURIComponent(submissionId.current)}` : ""}`}
                 config={{ layout: "month_view", theme: "light" }}
                 style={{ width: "100%", height: "700px", overflow: "auto" }}
               />

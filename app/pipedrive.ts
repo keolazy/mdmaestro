@@ -207,3 +207,42 @@ export async function submitAssessment(input: Assessment): Promise<void> {
   await ensureNote(leadId, input);
   await ensureActivity(leadId, input);
 }
+
+export type CalBookingUpdate = {
+  uid: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  attendeeTimeZone: string;
+};
+
+export async function syncCalBooking(submissionId: string, triggerEvent: string, createdAt: string, booking: CalBookingUpdate): Promise<void> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
+    throw new PipedriveError("rejected");
+  }
+  const marker = `[ref:${submissionId}]`;
+  const candidates = await search("/api/v2/leads/search", submissionId, "title,notes", false);
+  const matchingLeads = candidates.filter((candidate) => candidate.title?.includes(marker));
+  if (matchingLeads.length !== 1) throw new PipedriveError("retryable");
+  const leadId = idOf(matchingLeads[0]);
+  const result = await request<ApiResult>(`/api/v1/notes?lead_id=${encodeURIComponent(String(leadId))}&limit=100`);
+  const eventMarker = `Cal.com event: ${triggerEvent} / ${booking.uid} / ${createdAt}`;
+  if (items(result).some((note) => typeof note.content === "string" && note.content.includes(escapeHtml(eventMarker)))) return;
+  const lines = [
+    eventMarker,
+    `Booking: ${booking.title}`,
+    `Status: ${booking.status}`,
+    `Starts: ${booking.startTime}`,
+    `Ends: ${booking.endTime}`,
+    `Attendee: ${booking.attendeeName}`,
+    `Attendee email: ${booking.attendeeEmail}`,
+    `Attendee time zone: ${booking.attendeeTimeZone}`,
+  ];
+  await request("/api/v1/notes", "POST", {
+    lead_id: leadId,
+    content: `<p>${lines.map(escapeHtml).join("</p><p>")}</p>`,
+  });
+}

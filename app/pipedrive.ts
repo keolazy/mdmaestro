@@ -4,11 +4,18 @@ export type Assessment = {
   submissionId: string;
   spaName: string;
   area: string;
-  channels: string[];
-  otherChannel: string;
+  leadSources: string[];
+  otherLeadSource: string;
   gaps: string[];
-  bookingTool: string;
+  leadTrackingMethods: string[];
+  crmName: string;
+  spreadsheetName: string;
+  posName: string;
+  bookingSystemName: string;
+  otherLeadTrackingMethod: string;
+  bookingChannels: string[];
   inquiryRange: string;
+  firstVisitRevenue: string;
   contactName: string;
   email: string;
   phone: string;
@@ -142,10 +149,16 @@ function makeNote(input: Assessment): string {
     `Submission reference: ${input.submissionId}`,
     `Spa: ${input.spaName || "Not provided"}`,
     `Bangkok area: ${input.area}`,
-    `Inquiry channels: ${input.channels.join(", ")}${input.otherChannel ? ` (Other: ${input.otherChannel})` : ""}`,
+    `Main lead sources: ${input.leadSources.join(", ")}${input.otherLeadSource ? ` (Other: ${input.otherLeadSource})` : ""}`,
     `Follow-up challenges: ${input.gaps.join(", ")}`,
-    `Booking/CRM tool: ${input.bookingTool}`,
+    `Lead tracking methods: ${input.leadTrackingMethods.join(", ")}${input.otherLeadTrackingMethod ? ` (Other: ${input.otherLeadTrackingMethod})` : ""}`,
+    `CRM: ${input.crmName || "Not used"}`,
+    `Spreadsheet: ${input.spreadsheetName || "Not used"}`,
+    `POS system: ${input.posName || "Not used"}`,
+    `Booking/calendar app: ${input.bookingSystemName || "Not used"}`,
+    `Booking channels: ${input.bookingChannels.join(", ")}`,
     `Monthly inquiry range: ${input.inquiryRange || "Not provided"}`,
+    `Typical revenue from new customer's first visit (THB): ${input.firstVisitRevenue || "Not provided"}`,
     `Preferred contact method: ${input.contactMethod}`,
     `Preferred callback time: ${input.contactTime}`,
     `UTM: ${Object.entries(input.utm).map(([key, value]) => `${key}=${value}`).join("; ") || "None"}`,

@@ -3,13 +3,15 @@ import { checkRateLimit } from "@vercel/firewall";
 import { submitAssessment, PipedriveError, type Assessment } from "../../pipedrive";
 
 const maxBodyBytes = 16_384;
-const channelOptions = new Set(["LINE", "Instagram", "Phone calls", "WhatsApp", "Facebook", "Website", "Other"]);
+const leadSourceOptions = new Set(["Google Search or Maps", "Instagram", "TikTok", "Facebook", "LINE", "WhatsApp", "Paid ads", "Returning customers", "Referrals", "Walk-ins", "Other"]);
 const gapOptions = new Set(["Replies take too long", "Follow-up is inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "We are not sure what is working", "Other"]);
+const leadTrackingOptions = new Set(["CRM", "Spreadsheet", "POS system", "Booking/calendar app", "LINE or WhatsApp chats", "No consistent lead tracking", "Other"]);
+const bookingChannels = new Set(["LINE", "WhatsApp", "Neither"]);
 const contactMethods = new Set(["WhatsApp", "LINE", "Email"]);
 const contactTimes = new Set(["No preference", "Morning", "Afternoon", "Evening"]);
 const inquiryRanges = new Set(["", "0–20", "21–50", "51–100", "101–250", "More than 250", "Not sure"]);
 const utmKeys = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]);
-const payloadKeys = new Set(["submissionId", "spaName", "area", "channels", "otherChannel", "gaps", "bookingTool", "inquiryRange", "contactName", "email", "phone", "contactMethod", "contactTime", "consent", "utm", "website"]);
+const payloadKeys = new Set(["submissionId", "spaName", "area", "leadSources", "otherLeadSource", "gaps", "leadTrackingMethods", "crmName", "spreadsheetName", "posName", "bookingSystemName", "otherLeadTrackingMethod", "bookingChannels", "inquiryRange", "firstVisitRevenue", "contactName", "email", "phone", "contactMethod", "contactTime", "consent", "utm", "website"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+\d().\s-]+$/;
@@ -59,15 +61,31 @@ function parseSubmission(value: unknown): Assessment {
   if (typeof body.consent !== "boolean" || body.consent !== true) throw new InvalidSubmission();
   const submissionId = string(body.submissionId, 36, true);
   if (!uuidPattern.test(submissionId)) throw new InvalidSubmission();
-  if (!Array.isArray(body.channels) || body.channels.length < 1 || body.channels.length > channelOptions.size || body.channels.some((channel) => typeof channel !== "string" || !channelOptions.has(channel)) || new Set(body.channels).size !== body.channels.length) throw new InvalidSubmission();
+  if (!Array.isArray(body.leadSources) || body.leadSources.length < 1 || body.leadSources.length > leadSourceOptions.size || body.leadSources.some((source) => typeof source !== "string" || !leadSourceOptions.has(source)) || new Set(body.leadSources).size !== body.leadSources.length) throw new InvalidSubmission();
   const spaName = string(body.spaName, 120, true);
   const area = string(body.area, 120, true);
-  const otherChannel = string(body.otherChannel, 120);
-  if (body.channels.includes("Other") !== Boolean(otherChannel)) throw new InvalidSubmission();
+  const otherLeadSource = string(body.otherLeadSource, 120);
+  if (body.leadSources.includes("Other") !== Boolean(otherLeadSource)) throw new InvalidSubmission();
   if (!Array.isArray(body.gaps) || body.gaps.length < 1 || body.gaps.length > gapOptions.size || body.gaps.some((gap) => typeof gap !== "string" || !gapOptions.has(gap)) || new Set(body.gaps).size !== body.gaps.length) throw new InvalidSubmission();
   const gaps = body.gaps as string[];
-  const bookingTool = string(body.bookingTool, 120, true);
+  if (!Array.isArray(body.leadTrackingMethods) || body.leadTrackingMethods.length < 1 || body.leadTrackingMethods.length > leadTrackingOptions.size || body.leadTrackingMethods.some((method) => typeof method !== "string" || !leadTrackingOptions.has(method)) || new Set(body.leadTrackingMethods).size !== body.leadTrackingMethods.length) throw new InvalidSubmission();
+  const leadTrackingMethods = body.leadTrackingMethods as string[];
+  if (leadTrackingMethods.includes("No consistent lead tracking") && leadTrackingMethods.some((method) => ["CRM", "Spreadsheet", "POS system", "Other"].includes(method))) throw new InvalidSubmission();
+  const crmName = string(body.crmName, 120);
+  const spreadsheetName = string(body.spreadsheetName, 120);
+  const posName = string(body.posName, 120);
+  const bookingSystemName = string(body.bookingSystemName, 120);
+  if (leadTrackingMethods.includes("CRM") !== Boolean(crmName)) throw new InvalidSubmission();
+  if (leadTrackingMethods.includes("Spreadsheet") !== Boolean(spreadsheetName)) throw new InvalidSubmission();
+  if (leadTrackingMethods.includes("POS system") !== Boolean(posName)) throw new InvalidSubmission();
+  if (leadTrackingMethods.includes("Booking/calendar app") !== Boolean(bookingSystemName)) throw new InvalidSubmission();
+  const otherLeadTrackingMethod = string(body.otherLeadTrackingMethod, 120);
+  if (leadTrackingMethods.includes("Other") !== Boolean(otherLeadTrackingMethod)) throw new InvalidSubmission();
+  if (!Array.isArray(body.bookingChannels) || body.bookingChannels.length < 1 || body.bookingChannels.length > bookingChannels.size || body.bookingChannels.some((channel) => typeof channel !== "string" || !bookingChannels.has(channel)) || new Set(body.bookingChannels).size !== body.bookingChannels.length) throw new InvalidSubmission();
+  if (body.bookingChannels.includes("Neither") && body.bookingChannels.length > 1) throw new InvalidSubmission();
   const inquiryRange = enumValue(body.inquiryRange, inquiryRanges);
+  const firstVisitRevenue = string(body.firstVisitRevenue, 100);
+  if (firstVisitRevenue && !/^\d+(?:\.\d{1,2})?$/.test(firstVisitRevenue)) throw new InvalidSubmission();
   const contactName = string(body.contactName, 120, true);
   const email = string(body.email, 254).toLowerCase();
   const phone = string(body.phone, 40);
@@ -86,8 +104,10 @@ function parseSubmission(value: unknown): Assessment {
     if (raw.trim()) utm[key] = raw.trim();
   }
   return {
-    submissionId, spaName, area, channels: body.channels as string[], otherChannel,
-    gaps, bookingTool, inquiryRange, contactName, email, phone, contactMethod, contactTime, utm,
+    submissionId, spaName, area, leadSources: body.leadSources as string[], otherLeadSource,
+    gaps, leadTrackingMethods, crmName, spreadsheetName, posName, bookingSystemName, otherLeadTrackingMethod,
+    bookingChannels: body.bookingChannels as string[], inquiryRange, firstVisitRevenue,
+    contactName, email, phone, contactMethod, contactTime, utm,
   };
 }
 

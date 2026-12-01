@@ -6,20 +6,23 @@ import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import Cal from "@calcom/embed-react";
 
 const consentCopy = "I agree that MDMaestro may use these details to respond to this assessment and contact me about the pilot.";
-const steps = ["Your spa", "Inquiry channels", "Follow-up", "Booking tools", "Inquiry volume", "Your details"];
-const channelOptions = ["LINE", "Instagram", "Phone calls", "WhatsApp", "Facebook", "Website", "Other"];
+const steps = ["Your spa", "Lead sources", "Follow-up", "Systems & booking", "Inquiry volume & value", "Your details"];
+const leadSourceOptions = ["Google Search or Maps", "Instagram", "TikTok", "Facebook", "LINE", "WhatsApp", "Paid ads", "Returning customers", "Referrals", "Walk-ins", "Other"];
 const gapOptions = ["Replies take too long", "Follow-up is inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "We are not sure what is working", "Other"];
+const leadTrackingOptions = ["CRM", "Spreadsheet", "POS system", "Booking/calendar app", "LINE or WhatsApp chats", "No consistent lead tracking", "Other"];
+const bookingChannels = ["LINE", "WhatsApp", "Neither"];
 const calBookingPath = process.env.NEXT_PUBLIC_CALCOM_BOOKING_PATH?.trim().replace(/^\/+|\/+$/g, "") || "nate-k-xw6mew/15min";
 
 type Answers = {
-  spaName: string; area: string; channels: string[]; otherChannel: string; gaps: string[];
-  bookingTool: string; inquiryRange: string; contactName: string; email: string;
+  spaName: string; area: string; leadSources: string[]; otherLeadSource: string; gaps: string[];
+  leadTrackingMethods: string[]; crmName: string; spreadsheetName: string; posName: string; bookingSystemName: string; otherLeadTrackingMethod: string;
+  bookingChannels: string[]; inquiryRange: string; firstVisitRevenue: string; contactName: string; email: string;
   phone: string; contactMethod: string; contactTime: string; consent: boolean;
 };
 
 const emptyAnswers: Answers = {
-  spaName: "", area: "", channels: [], otherChannel: "", gaps: [], bookingTool: "",
-  inquiryRange: "", contactName: "", email: "", phone: "", contactMethod: "", contactTime: "No preference", consent: false,
+  spaName: "", area: "", leadSources: [], otherLeadSource: "", gaps: [], leadTrackingMethods: [], crmName: "", spreadsheetName: "", posName: "", bookingSystemName: "", otherLeadTrackingMethod: "",
+  bookingChannels: [], inquiryRange: "", firstVisitRevenue: "", contactName: "", email: "", phone: "", contactMethod: "", contactTime: "No preference", consent: false,
 };
 
 export function AssessmentForm() {
@@ -53,10 +56,17 @@ export function AssessmentForm() {
 
   function validateCurrentStep() {
     if (step === 0 && (!answers.spaName.trim() || !answers.area.trim())) return "Add your spa name and Bangkok area to continue.";
-    if (step === 1 && answers.channels.length === 0) return "Choose at least one inquiry channel.";
-    if (step === 1 && answers.channels.includes("Other") && !answers.otherChannel.trim()) return "Type the other channel you use.";
+    if (step === 1 && answers.leadSources.length === 0) return "Choose at least one lead source.";
+    if (step === 1 && answers.leadSources.includes("Other") && !answers.otherLeadSource.trim()) return "Type the other lead source you use.";
     if (step === 2 && answers.gaps.length === 0) return "Choose at least one follow-up challenge.";
-    if (step === 3 && !answers.bookingTool.trim()) return "Tell us what booking or customer-management tool you use, or enter “None”.";
+    if (step === 3 && answers.leadTrackingMethods.length === 0) return "Choose the systems you use, or select “No consistent lead tracking”.";
+    if (step === 3 && answers.leadTrackingMethods.includes("CRM") && !answers.crmName.trim()) return "Enter your CRM name, or type “Not sure”.";
+    if (step === 3 && answers.leadTrackingMethods.includes("Spreadsheet") && !answers.spreadsheetName.trim()) return "Enter your spreadsheet tool, or type “Not sure”.";
+    if (step === 3 && answers.leadTrackingMethods.includes("POS system") && !answers.posName.trim()) return "Enter your POS name, or type “Not sure”.";
+    if (step === 3 && answers.leadTrackingMethods.includes("Booking/calendar app") && !answers.bookingSystemName.trim()) return "Enter your booking app name, or type “Not sure”.";
+    if (step === 3 && answers.leadTrackingMethods.includes("Other") && !answers.otherLeadTrackingMethod.trim()) return "Type the other way you track leads.";
+    if (step === 3 && answers.bookingChannels.length === 0) return "Choose LINE, WhatsApp, or neither for booking.";
+    if (step === 3 && answers.bookingChannels.includes("Neither") && answers.bookingChannels.length > 1) return "Choose “Neither” by itself, or select the channels you use.";
     if (step === 5) {
       if (!answers.contactName.trim()) return "Add your name so we know who to contact.";
       if (!answers.email.trim() && !answers.phone.trim()) return "Add an email address or phone number.";
@@ -71,10 +81,16 @@ export function AssessmentForm() {
 
   function validateAllAnswers() {
     if (!answers.spaName.trim() || !answers.area.trim()) return "Add your spa name and Bangkok area to continue.";
-    if (answers.channels.length === 0) return "Choose at least one inquiry channel.";
-    if (answers.channels.includes("Other") && !answers.otherChannel.trim()) return "Type the other channel you use.";
+    if (answers.leadSources.length === 0) return "Choose at least one lead source.";
+    if (answers.leadSources.includes("Other") && !answers.otherLeadSource.trim()) return "Type the other lead source you use.";
     if (answers.gaps.length === 0) return "Choose at least one follow-up challenge.";
-    if (!answers.bookingTool.trim()) return "Tell us what booking or customer-management tool you use, or enter “None”.";
+    if (answers.leadTrackingMethods.length === 0) return "Choose the systems you use, or select “No consistent lead tracking”.";
+    if (answers.leadTrackingMethods.includes("CRM") && !answers.crmName.trim()) return "Enter your CRM name, or type “Not sure”.";
+    if (answers.leadTrackingMethods.includes("Spreadsheet") && !answers.spreadsheetName.trim()) return "Enter your spreadsheet tool, or type “Not sure”.";
+    if (answers.leadTrackingMethods.includes("POS system") && !answers.posName.trim()) return "Enter your POS name, or type “Not sure”.";
+    if (answers.leadTrackingMethods.includes("Booking/calendar app") && !answers.bookingSystemName.trim()) return "Enter your booking app name, or type “Not sure”.";
+    if (answers.leadTrackingMethods.includes("Other") && !answers.otherLeadTrackingMethod.trim()) return "Type the other way you track leads.";
+    if (answers.bookingChannels.length === 0 || (answers.bookingChannels.includes("Neither") && answers.bookingChannels.length > 1)) return "Choose LINE, WhatsApp, or neither for booking.";
     if (!answers.contactName.trim()) return "Add your name so we know who to contact.";
     if (!answers.contactMethod) return "Choose how you would like us to contact you.";
     if (answers.contactMethod === "Email" && !answers.email.trim()) return "Add an email address for us to contact you by email.";
@@ -168,25 +184,55 @@ export function AssessmentForm() {
                 <label className="assessment-field">Bangkok area<input value={answers.area} onChange={(e) => update("area", e.target.value)} placeholder="e.g. Ari, Sukhumvit, Silom" /></label>
               </>}
               {step === 1 && <>
-                <p className="assessment-prompt">Where do new inquiries usually come from? Choose all that apply.</p>
-                <fieldset className="assessment-options"><legend className="sr-only">Inquiry channels</legend>{channelOptions.map((option) => <label className="assessment-choice" key={option}><input type="checkbox" checked={answers.channels.includes(option)} onChange={(e) => {
+                <p className="assessment-prompt">Where do most new customers first hear about your spa? Choose all that apply.</p>
+                <fieldset className="assessment-options"><legend className="sr-only">Main lead sources</legend>{leadSourceOptions.map((option) => <label className="assessment-choice" key={option}><input type="checkbox" checked={answers.leadSources.includes(option)} onChange={(e) => {
                   const selected = e.target.checked;
-                  update("channels", selected ? [...answers.channels, option] : answers.channels.filter((item) => item !== option));
-                  if (option === "Other" && !selected) update("otherChannel", "");
+                  update("leadSources", selected ? [...answers.leadSources, option] : answers.leadSources.filter((item) => item !== option));
+                  if (option === "Other" && !selected) update("otherLeadSource", "");
                 }} /><span>{option}</span></label>)}</fieldset>
-                {answers.channels.includes("Other") && <label className="assessment-field">Other channel<input value={answers.otherChannel} onChange={(e) => update("otherChannel", e.target.value)} placeholder="e.g. TikTok or Google Maps" maxLength={120} required /></label>}
+                {answers.leadSources.includes("Other") && <label className="assessment-field">Other lead source<input value={answers.otherLeadSource} onChange={(e) => update("otherLeadSource", e.target.value)} placeholder="Tell us where new customers find you" maxLength={120} required /></label>}
               </>}
               {step === 2 && <>
                 <p className="assessment-prompt">Which of these make it harder to turn inquiries into bookings? Choose all that apply.</p>
                 <fieldset className="assessment-options"><legend className="sr-only">Follow-up challenges</legend>{gapOptions.map((option) => <label className="assessment-choice" key={option}><input type="checkbox" checked={answers.gaps.includes(option)} onChange={(e) => update("gaps", e.target.checked ? [...answers.gaps, option] : answers.gaps.filter((item) => item !== option))} /><span>{option}</span></label>)}</fieldset>
               </>}
               {step === 3 && <>
-                <p className="assessment-prompt">What booking calendar or customer-management tool does your team use?</p>
-                <label className="assessment-field">Current booking or CRM tool<input autoFocus value={answers.bookingTool} onChange={(e) => update("bookingTool", e.target.value)} placeholder="e.g. Google Calendar, Fresha, a spreadsheet, a notes app, or None" /></label>
+                <fieldset className="assessment-options"><legend className="assessment-fieldset-label">What systems do you use to track leads or manage bookings? Choose all that apply.</legend>{leadTrackingOptions.map((option) => <label className="assessment-choice" key={option}><input type="checkbox" checked={answers.leadTrackingMethods.includes(option)} onChange={(e) => {
+                  const selected = e.target.checked;
+                  const exclusive = "No consistent lead tracking";
+                  const current = answers.leadTrackingMethods;
+                  const trackRecords = ["CRM", "Spreadsheet", "POS system", "Other"];
+                  const next = option === exclusive && selected
+                    ? [...current.filter((item) => item === "Booking/calendar app" || item === "LINE or WhatsApp chats"), exclusive]
+                    : selected
+                      ? [...current.filter((item) => item !== exclusive), option]
+                      : current.filter((item) => item !== option);
+                  if (option === exclusive && selected && current.some((item) => trackRecords.includes(item))) {
+                    update("crmName", ""); update("spreadsheetName", ""); update("posName", ""); update("otherLeadTrackingMethod", "");
+                  }
+                  update("leadTrackingMethods", next);
+                  if (!selected && option === "CRM") update("crmName", "");
+                  if (!selected && option === "Spreadsheet") update("spreadsheetName", "");
+                  if (!selected && option === "POS system") update("posName", "");
+                  if (!selected && option === "Booking/calendar app") update("bookingSystemName", "");
+                  if (option === "Other" && !selected) update("otherLeadTrackingMethod", "");
+                }} /><span>{option}</span></label>)}</fieldset>
+                {answers.leadTrackingMethods.includes("CRM") && <label className="assessment-field">Which CRM do you use?<input value={answers.crmName} onChange={(e) => update("crmName", e.target.value)} placeholder="e.g. Pipedrive, or type “Not sure”" maxLength={120} required /></label>}
+                {answers.leadTrackingMethods.includes("Spreadsheet") && <label className="assessment-field">Which spreadsheet tool do you use?<input value={answers.spreadsheetName} onChange={(e) => update("spreadsheetName", e.target.value)} placeholder="e.g. Google Sheets or Excel" maxLength={120} required /></label>}
+                {answers.leadTrackingMethods.includes("POS system") && <label className="assessment-field">Which POS system do you use?<input value={answers.posName} onChange={(e) => update("posName", e.target.value)} placeholder="Enter its name, or type “Not sure”" maxLength={120} required /></label>}
+                {answers.leadTrackingMethods.includes("Booking/calendar app") && <label className="assessment-field">Which booking or calendar app do you use?<input value={answers.bookingSystemName} onChange={(e) => update("bookingSystemName", e.target.value)} placeholder="e.g. Google Calendar, Fresha, or Cal.com" maxLength={120} required /></label>}
+                {answers.leadTrackingMethods.includes("Other") && <label className="assessment-field">What other system or method do you use?<input value={answers.otherLeadTrackingMethod} onChange={(e) => update("otherLeadTrackingMethod", e.target.value)} placeholder="Type the system or method name" maxLength={120} required /></label>}
+                <fieldset className="assessment-options"><legend className="assessment-fieldset-label">Do customers use LINE or WhatsApp to book or confirm appointments?</legend>{bookingChannels.map((option) => <label className="assessment-choice" key={option}><input type="checkbox" checked={answers.bookingChannels.includes(option)} onChange={(e) => {
+                  const selected = e.target.checked;
+                  const current = answers.bookingChannels;
+                  const next = option === "Neither" && selected ? [option] : selected ? [...current.filter((item) => item !== "Neither"), option] : current.filter((item) => item !== option);
+                  update("bookingChannels", next);
+                }} /><span>{option}</span></label>)}</fieldset>
               </>}
               {step === 4 && <>
-                <p className="assessment-prompt">In a typical month, about how many people contact your spa to ask about a service?</p>
-                <label className="assessment-field">People who ask about your services each month <span className="optional-note">Optional</span><select value={answers.inquiryRange} onChange={(e) => update("inquiryRange", e.target.value)}><option value="">Prefer not to say</option><option value="0–20">0–20 people</option><option value="21–50">21–50 people</option><option value="51–100">51–100 people</option><option value="101–250">101–250 people</option><option value="More than 250">More than 250 people</option><option>Not sure</option></select></label>
+                <p className="assessment-prompt">About how many people ask about your services in a typical month?</p>
+                <label className="assessment-field">New inquiries per month <span className="optional-note">Optional</span><select value={answers.inquiryRange} onChange={(e) => update("inquiryRange", e.target.value)}><option value="">Prefer not to say</option><option value="0–20">0–20 people</option><option value="21–50">21–50 people</option><option value="51–100">51–100 people</option><option value="101–250">101–250 people</option><option value="More than 250">More than 250 people</option><option>Not sure</option></select></label>
+                <label className="assessment-field">When a new inquiry becomes a customer, about how much does their first visit bring in? <span className="optional-note">Optional · THB</span><input type="number" inputMode="decimal" min="0" step="any" value={answers.firstVisitRevenue} onChange={(e) => update("firstVisitRevenue", e.target.value)} placeholder="A rough amount is fine, e.g. 1,500" /></label>
               </>}
               {step === 5 && <>
                 <p className="assessment-prompt">Share the contact details you would like us to use to reply about this assessment and the pilot.</p>

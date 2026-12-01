@@ -33,7 +33,7 @@ export default function Home() {
             </p>
             <div className="hero-actions">
               <Button className="md-button primary-button" variant="primary" size="lg" label="Check your lead flow" href="#assessment-form" />
-              <Button className="md-button secondary-button" variant="secondary" size="lg" label="See the $500 pilot" href="#pilot" />
+              <Button className="md-button secondary-button" variant="secondary" size="lg" label="See the Founding Partner Program" href="#pilot" />
             </div>
             <p className="credibility-line">
               A practical, operator-led setup for independent spas in Bangkok.
@@ -55,20 +55,20 @@ export default function Home() {
             </div>
             <div className="pilot-card-content">
               <div className="panel-topline">
-                <span>One-location pilot</span>
-                <span>Setup fee</span>
+                <span>Founding partner program</span>
+                <span>30 days</span>
               </div>
               <div className="offer-preview">
-                <span className="metric-label">A clear first step</span>
-                <strong>$500</strong>
-                <p>One lead-capture and follow-up workflow, set up around your agreed booking process.</p>
+                <span className="metric-label">Complimentary pilot</span>
+                <strong>$0</strong>
+                <p>Customer acquisition, creative intelligence, and AI-powered production for 3–5 selected clinics.</p>
                 <ul className="offer-deliverables">
-                  <li>One Pipedrive pipeline for your spa</li>
-                  <li>One assessment and lead-capture path</li>
-                  <li>One human follow-up workflow with tasks and booking activities</li>
+                  <li>Treatment-specific research and content strategy</li>
+                  <li>Short-form creative and organic distribution</li>
+                  <li>A focused landing page and measurable booking journey</li>
                 </ul>
                 <p className="pilot-disclosure">
-                  Pipedrive software is a separate recurring cost. The $500 is a one-time setup fee; ongoing software or service fees are agreed separately.
+                  No setup or management fees, required ad spend, or long-term commitment. Any optional media spend is discussed and approved separately.
                 </p>
               </div>
             </div>
@@ -100,16 +100,16 @@ export default function Home() {
 
       <section className="pilot-section" id="pilot">
         <div className="pilot-copy">
-          <p className="eyebrow">The $500 one-location pilot</p>
-          <h2>A focused setup for one spa location.</h2>
-          <p>The pilot covers one Pipedrive pipeline, one assessment and lead-capture path, and one follow-up workflow for the booking process we agree together.</p>
-          <p>Pipedrive is recurring software billed separately. If MDMaestro funds an initial subscription, any ongoing license subsidy requires an agreed recurring service fee.</p>
+          <p className="eyebrow">The complimentary 30-day Founding Partner Program</p>
+          <h2>A focused customer-acquisition pilot for selected clinics.</h2>
+          <p>We’ll align on a priority service, develop treatment-specific creative, and build a clear path from campaign to inquiry and booking.</p>
+          <p>There are no setup or management fees, required ad spend, or long-term commitment. Any optional media spend is discussed and approved separately.</p>
           <Button className="md-button primary-button" variant="primary" size="lg" label="Check your lead flow" href="#assessment-form" />
         </div>
         <div className="pilot-boundary">
           <span className="metric-label">What follow-up means</span>
-          <h3>Your team makes the contact.</h3>
-          <p>The setup creates clear human tasks and booking activities. It does not include AI voice calls or automatic customer outreach.</p>
+          <h3>Your clinic keeps control.</h3>
+          <p>Your team remains in control of customer conversations, appointments, and payments. We measure the path from campaign to inquiry and booking.</p>
           <span className="boundary-note">No customer health details are needed for this assessment.</span>
         </div>
       </section>

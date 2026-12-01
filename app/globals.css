@@ -1497,6 +1497,19 @@ h3 {
   padding: 0;
 }
 
+.assessment-fieldset-label {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  grid-column: 1 / -1;
+  line-height: 1.45;
+  margin: 18px 0 0;
+}
+
+.assessment-options:first-of-type > .assessment-fieldset-label {
+  margin-top: 0;
+}
+
 .nav-links .nav-cta.md-button {
   background: var(--accent) !important;
   border-radius: 4px;

@@ -19,6 +19,7 @@ export type Assessment = {
   contactName: string;
   email: string;
   phone: string;
+  lineContact: string;
   contactMethod: string;
   contactTime: string;
   utm: Record<string, string>;
@@ -160,6 +161,7 @@ function makeNote(input: Assessment): string {
     `Monthly inquiry range: ${input.inquiryRange || "Not provided"}`,
     `Typical revenue from new customer's first visit (THB): ${input.firstVisitRevenue || "Not provided"}`,
     `Preferred contact method: ${input.contactMethod}`,
+    `Contact detail: ${input.contactMethod === "LINE" ? input.lineContact : input.contactMethod === "WhatsApp" ? input.phone : input.email}`,
     `Preferred callback time: ${input.contactTime}`,
     `UTM: ${Object.entries(input.utm).map(([key, value]) => `${key}=${value}`).join("; ") || "None"}`,
     `Consent (${consentVersion}): ${consentCopy}`,

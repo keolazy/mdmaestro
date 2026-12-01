@@ -11,7 +11,7 @@ const contactMethods = new Set(["WhatsApp", "LINE", "Email"]);
 const contactTimes = new Set(["No preference", "Morning", "Afternoon", "Evening"]);
 const inquiryRanges = new Set(["", "0–20", "21–50", "51–100", "101–250", "More than 250", "Not sure"]);
 const utmKeys = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]);
-const payloadKeys = new Set(["submissionId", "spaName", "area", "leadSources", "otherLeadSource", "gaps", "leadTrackingMethods", "crmName", "spreadsheetName", "posName", "bookingSystemName", "otherLeadTrackingMethod", "bookingChannels", "inquiryRange", "firstVisitRevenue", "contactName", "email", "phone", "contactMethod", "contactTime", "consent", "utm", "website"]);
+const payloadKeys = new Set(["submissionId", "spaName", "area", "leadSources", "otherLeadSource", "gaps", "leadTrackingMethods", "crmName", "spreadsheetName", "posName", "bookingSystemName", "otherLeadTrackingMethod", "bookingChannels", "inquiryRange", "firstVisitRevenue", "contactName", "email", "phone", "lineContact", "contactMethod", "contactTime", "consent", "utm", "website"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+\d().\s-]+$/;
@@ -87,15 +87,14 @@ function parseSubmission(value: unknown): Assessment {
   const firstVisitRevenue = string(body.firstVisitRevenue, 100);
   if (firstVisitRevenue && !/^\d+(?:\.\d{1,2})?$/.test(firstVisitRevenue)) throw new InvalidSubmission();
   const contactName = string(body.contactName, 120, true);
+  const contactMethod = enumValue(body.contactMethod, contactMethods);
   const email = string(body.email, 254).toLowerCase();
   const phone = string(body.phone, 40);
-  if (!email && !phone) throw new InvalidSubmission();
-  if (email && (!emailPattern.test(email) || email.length > 254)) throw new InvalidSubmission();
-  if (phone && (!phonePattern.test(phone) || phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15)) throw new InvalidSubmission();
-  const contactMethod = enumValue(body.contactMethod, contactMethods);
+  const lineContact = string(body.lineContact, 120);
   const contactTime = enumValue(body.contactTime, contactTimes);
-  if (contactMethod === "Email" && !email) throw new InvalidSubmission();
-  if (contactMethod !== "Email" && !phone) throw new InvalidSubmission();
+  if (contactMethod === "Email" && (!emailPattern.test(email) || email.length > 254 || phone || lineContact)) throw new InvalidSubmission();
+  if (contactMethod === "WhatsApp" && (!/^\+[1-9]\d{6,14}$/.test(phone) || email || lineContact)) throw new InvalidSubmission();
+  if (contactMethod === "LINE" && (!lineContact || email || phone)) throw new InvalidSubmission();
   const rawUtm = body.utm;
   if (!rawUtm || typeof rawUtm !== "object" || Array.isArray(rawUtm)) throw new InvalidSubmission();
   const utm: Record<string, string> = {};
@@ -107,7 +106,7 @@ function parseSubmission(value: unknown): Assessment {
     submissionId, spaName, area, leadSources: body.leadSources as string[], otherLeadSource,
     gaps, leadTrackingMethods, crmName, spreadsheetName, posName, bookingSystemName, otherLeadTrackingMethod,
     bookingChannels: body.bookingChannels as string[], inquiryRange, firstVisitRevenue,
-    contactName, email, phone, contactMethod, contactTime, utm,
+    contactName, email, phone, lineContact, contactMethod, contactTime, utm,
   };
 }
 

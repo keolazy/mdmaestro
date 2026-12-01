@@ -1113,6 +1113,20 @@ h3 {
   }
 }
 
+.assessment-phone-row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(125px, .9fr) minmax(0, 1.1fr);
+}
+.assessment-phone-row select,
+.assessment-phone-row input { min-width: 0; }
+.assessment-help {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
 /* Editorial visual system shared with the Founding Partner page. */
 .home-page {
   --background: #f6f3ed;

@@ -11,19 +11,37 @@ const leadSourceOptions = ["Google Search or Maps", "Instagram", "TikTok", "Face
 const gapOptions = ["Follow-up is slow or inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "Customers book but do not show up", "We are not sure what is working", "Other"];
 const leadTrackingOptions = ["CRM", "Spreadsheet", "POS system", "Booking/calendar app", "LINE or WhatsApp chats", "No consistent lead tracking", "Other"];
 const bookingChannels = ["LINE", "WhatsApp", "Neither"];
+const phoneCodes = [
+  ["Thailand (+66)", "+66"], ["United States / Canada (+1)", "+1"], ["United Kingdom (+44)", "+44"],
+  ["China (+86)", "+86"], ["Hong Kong (+852)", "+852"], ["Singapore (+65)", "+65"],
+  ["Australia (+61)", "+61"], ["New Zealand (+64)", "+64"], ["Germany (+49)", "+49"],
+  ["France (+33)", "+33"], ["Italy (+39)", "+39"], ["Netherlands (+31)", "+31"],
+  ["Spain (+34)", "+34"], ["Switzerland (+41)", "+41"], ["Japan (+81)", "+81"],
+  ["India (+91)", "+91"],
+];
 const calBookingPath = process.env.NEXT_PUBLIC_CALCOM_BOOKING_PATH?.trim().replace(/^\/+|\/+$/g, "") || "nate-k-xw6mew/15min";
 
 type Answers = {
   spaName: string; area: string; leadSources: string[]; otherLeadSource: string; gaps: string[];
   leadTrackingMethods: string[]; crmName: string; spreadsheetName: string; posName: string; bookingSystemName: string; otherLeadTrackingMethod: string;
   bookingChannels: string[]; inquiryRange: string; firstVisitRevenue: string; contactName: string; email: string;
-  phone: string; contactMethod: string; contactTime: string; consent: boolean;
+  phone: string; phoneCountryCode: string; otherPhoneCountryCode: string; lineContact: string;
+  contactMethod: string; contactTime: string; consent: boolean;
 };
 
 const emptyAnswers: Answers = {
   spaName: "", area: "", leadSources: [], otherLeadSource: "", gaps: [], leadTrackingMethods: [], crmName: "", spreadsheetName: "", posName: "", bookingSystemName: "", otherLeadTrackingMethod: "",
-  bookingChannels: [], inquiryRange: "", firstVisitRevenue: "", contactName: "", email: "", phone: "", contactMethod: "", contactTime: "No preference", consent: false,
+  bookingChannels: [], inquiryRange: "", firstVisitRevenue: "", contactName: "", email: "", phone: "", phoneCountryCode: "+66", otherPhoneCountryCode: "", lineContact: "", contactMethod: "", contactTime: "No preference", consent: false,
 };
+
+function fullWhatsAppNumber(answers: Answers) {
+  const countryCode = answers.phoneCountryCode === "other"
+    ? answers.otherPhoneCountryCode.trim()
+    : answers.phoneCountryCode;
+  let nationalNumber = answers.phone.replace(/\D/g, "");
+  if (countryCode === "+66") nationalNumber = nationalNumber.replace(/^0/, "");
+  return `${countryCode}${nationalNumber}`;
+}
 
 export function AssessmentForm() {
   const [answers, setAnswers] = useState<Answers>(emptyAnswers);
@@ -69,11 +87,10 @@ export function AssessmentForm() {
     if (step === 3 && answers.bookingChannels.includes("Neither") && answers.bookingChannels.length > 1) return "Choose “Neither” by itself, or select the channels you use.";
     if (step === 5) {
       if (!answers.contactName.trim()) return "Add your name so we know who to contact.";
-      if (!answers.email.trim() && !answers.phone.trim()) return "Add an email address or phone number.";
-      if (answers.email && !/^\S+@\S+\.\S+$/.test(answers.email)) return "Enter a valid email address.";
       if (!answers.contactMethod) return "Choose how you would like us to contact you.";
-      if (answers.contactMethod === "Email" && !answers.email.trim()) return "Add an email address for us to contact you by email.";
-      if (answers.contactMethod !== "Email" && !answers.phone.trim()) return `Add a phone number for us to contact you by ${answers.contactMethod}.`;
+      if (answers.contactMethod === "Email" && !/^\S+@\S+\.\S+$/.test(answers.email.trim())) return "Enter a valid email address.";
+      if (answers.contactMethod === "WhatsApp" && !/^\+[1-9]\d{6,14}$/.test(fullWhatsAppNumber(answers))) return "Enter a valid WhatsApp number with its country code.";
+      if (answers.contactMethod === "LINE" && !answers.lineContact.trim()) return "Enter your LINE ID or the phone number linked to LINE.";
       if (!answers.consent) return "Please agree to the follow-up described in the privacy notice to submit.";
     }
     return "";
@@ -93,9 +110,9 @@ export function AssessmentForm() {
     if (answers.bookingChannels.length === 0 || (answers.bookingChannels.includes("Neither") && answers.bookingChannels.length > 1)) return "Choose LINE, WhatsApp, or neither for booking.";
     if (!answers.contactName.trim()) return "Add your name so we know who to contact.";
     if (!answers.contactMethod) return "Choose how you would like us to contact you.";
-    if (answers.contactMethod === "Email" && !answers.email.trim()) return "Add an email address for us to contact you by email.";
-    if (answers.contactMethod !== "Email" && !answers.phone.trim()) return `Add a phone number for us to contact you by ${answers.contactMethod}.`;
-    if (answers.email && !/^\S+@\S+\.\S+$/.test(answers.email)) return "Enter a valid email address.";
+    if (answers.contactMethod === "Email" && !/^\S+@\S+\.\S+$/.test(answers.email.trim())) return "Enter a valid email address.";
+    if (answers.contactMethod === "WhatsApp" && !/^\+[1-9]\d{6,14}$/.test(fullWhatsAppNumber(answers))) return "Enter a valid WhatsApp number with its country code.";
+    if (answers.contactMethod === "LINE" && !answers.lineContact.trim()) return "Enter your LINE ID or the phone number linked to LINE.";
     if (!answers.consent) return "Please agree to the follow-up described in the privacy notice to submit.";
     return "";
   }
@@ -122,13 +139,19 @@ export function AssessmentForm() {
     if (message) { setError(message); return; }
     if (!submissionId.current) submissionId.current = crypto.randomUUID();
     const website = new FormData(event.currentTarget).get("website");
+    const submissionAnswers = { ...answers };
+    delete submissionAnswers.phoneCountryCode;
+    delete submissionAnswers.otherPhoneCountryCode;
+    const contactEmail = answers.contactMethod === "Email" ? answers.email.trim().toLowerCase() : "";
+    const contactPhone = answers.contactMethod === "WhatsApp" ? fullWhatsAppNumber(answers) : "";
+    const lineContact = answers.contactMethod === "LINE" ? answers.lineContact.trim() : "";
     setStatus("submitting");
     setError("");
     try {
       const response = await fetch("/api/lead-assessment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...answers, submissionId: submissionId.current, utm, website: typeof website === "string" ? website : "" }),
+        body: JSON.stringify({ ...submissionAnswers, email: contactEmail, phone: contactPhone, lineContact, submissionId: submissionId.current, utm, website: typeof website === "string" ? website : "" }),
       });
       if (!response.ok) {
         let message = "We could not send your assessment. Please try again.";
@@ -155,7 +178,7 @@ export function AssessmentForm() {
           {calBookingPath ? (
             <div className="assessment-booking-embed">
               <Cal
-                calLink={`${calBookingPath}?name=${encodeURIComponent(answers.contactName)}${answers.email ? `&email=${encodeURIComponent(answers.email)}` : ""}`}
+                calLink={`${calBookingPath}?name=${encodeURIComponent(answers.contactName)}${answers.contactMethod === "Email" && answers.email ? `&email=${encodeURIComponent(answers.email)}` : ""}`}
                 config={{ layout: "month_view", theme: "light" }}
                 style={{ width: "100%", height: "700px", overflow: "auto" }}
               />
@@ -237,8 +260,17 @@ export function AssessmentForm() {
               {step === 5 && <>
                 <p className="assessment-prompt">Share the contact details you would like us to use to reply about this assessment and the pilot.</p>
                 <label className="assessment-field">Your name<input autoFocus value={answers.contactName} onChange={(e) => update("contactName", e.target.value)} autoComplete="name" /></label>
-                <div className="assessment-two-fields"><label className="assessment-field">Email<input type="email" value={answers.email} onChange={(e) => update("email", e.target.value)} autoComplete="email" /></label><label className="assessment-field">Phone (for WhatsApp or LINE)<input type="tel" value={answers.phone} onChange={(e) => update("phone", e.target.value)} autoComplete="tel" /></label></div>
-                <label className="assessment-field">Preferred contact method<select value={answers.contactMethod} onChange={(e) => update("contactMethod", e.target.value)}><option value="">Choose one</option><option>WhatsApp</option><option>LINE</option><option>Email</option></select></label>
+                <label className="assessment-field">Preferred contact method<select value={answers.contactMethod} onChange={(e) => setAnswers((current) => ({ ...current, contactMethod: e.target.value, email: "", phone: "", phoneCountryCode: "+66", otherPhoneCountryCode: "", lineContact: "" }))}><option value="">Choose one</option><option>WhatsApp</option><option>LINE</option><option>Email</option></select></label>
+                {answers.contactMethod === "WhatsApp" && <label className="assessment-field">WhatsApp number
+                  <div className="assessment-phone-row">
+                    <select aria-label="Country calling code" value={answers.phoneCountryCode} onChange={(e) => update("phoneCountryCode", e.target.value)}>{phoneCodes.map(([label, code]) => <option key={code} value={code}>{label}</option>)}<option value="other">Other country code</option></select>
+                    <input aria-label="WhatsApp phone number" type="tel" inputMode="tel" autoComplete="tel-national" value={answers.phone} onChange={(e) => update("phone", e.target.value)} placeholder="Phone number" />
+                  </div>
+                  {answers.phoneCountryCode === "other" && <input aria-label="Other country calling code" type="tel" value={answers.otherPhoneCountryCode} onChange={(e) => update("otherPhoneCountryCode", e.target.value)} placeholder="Enter country code, e.g. +46" />}
+                  <span className="assessment-help">Country code defaults to Thailand (+66). Enter the local number without its country code or dialing prefix; for Thai numbers, a leading 0 is removed automatically.</span>
+                </label>}
+                {answers.contactMethod === "LINE" && <label className="assessment-field">LINE ID or phone number linked to LINE<input type="text" autoComplete="username" value={answers.lineContact} onChange={(e) => update("lineContact", e.target.value)} placeholder="Enter your LINE ID or phone number" maxLength={120} /></label>}
+                {answers.contactMethod === "Email" && <label className="assessment-field">Email address<input type="email" autoComplete="email" value={answers.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" /></label>}
                 <label className="assessment-field">Preferred callback time <span className="optional-note">Optional</span><select value={answers.contactTime} onChange={(e) => update("contactTime", e.target.value)}><option>No preference</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
                 <label className="assessment-consent"><input type="checkbox" checked={answers.consent} onChange={(e) => update("consent", e.target.checked)} /><span>{consentCopy} Read our <a href="/privacy" target="_blank" rel="noreferrer">privacy notice</a>.</span></label>
               </>}

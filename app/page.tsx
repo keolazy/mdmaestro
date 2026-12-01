@@ -128,8 +128,8 @@ export default function Home() {
       <section className="section experience-section experience-layout" id="experience">
         <div className="section-heading">
           <p className="eyebrow">Relevant operator experience</p>
-          <h2>Hundreds of executive meetings. Now applied to local growth.</h2>
-          <p>The team has experience generating hundreds of meetings with decision-makers at companies including Nike, Forever 21, and Salesforce. We adapted that approach for clinics and spas: defining clear customer profiles, then crafting highly personalized, targeted messages across channels like social, email, WhatsApp, and LINE.</p>
+          <h2>Hundreds of executive appointments booked. Now applied to local growth.</h2>
+          <p>The team has experience generating hundreds of meetings with decision-makers at companies including Nike, Forever 21, and Salesforce. We adapted that approach for clinics and spas: defining clear customer profiles, then crafting highly personalized, targeted messages across channels like social, email, and WhatsApp.</p>
         </div>
         <figure className="experience-editorial-image">
           <img

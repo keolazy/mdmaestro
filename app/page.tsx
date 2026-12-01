@@ -84,7 +84,6 @@ export default function Home() {
           loading="lazy"
           alt="Illustrative fictional clinic reception with warm stone, muted olive seating, and afternoon light."
         />
-        <figcaption>Illustrative clinic interior · Fictional architecture</figcaption>
       </figure>
 
       <section className="section process-section" id="how-it-works">

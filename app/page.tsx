@@ -94,16 +94,16 @@ export default function Home() {
         </div>
         <div className="process-grid">
           <article className="process-card">
-            <span>01</span><h3>Capture the inquiry</h3>
-            <p>Bring the agreed inquiry channels into one simple place so a potential guest is not missed.</p>
+            <span>01</span><h3>Bring in new leads</h3>
+            <p>Use focused content and campaigns to attract local prospects and give them a clear way to inquire.</p>
           </article>
           <article className="process-card">
-            <span>02</span><h3>Give your team a next action</h3>
-            <p>Use human follow-up tasks and booking activities to make ownership and timing clear.</p>
+            <span>02</span><h3>Capture contact and intent</h3>
+            <p>Collect each prospect’s contact details, the service they’re interested in, and permission to follow up.</p>
           </article>
           <article className="process-card">
-            <span>03</span><h3>Keep the booking moving</h3>
-            <p>Track the conversation through your agreed booking process. Your team stays in control of every customer interaction.</p>
+            <span>03</span><h3>Follow up through the booking</h3>
+            <p>Persistent CRM follow-up and automated reminders keep every lead moving from inquiry to booking—and help more customers show up.</p>
           </article>
         </div>
       </section>

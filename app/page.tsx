@@ -147,7 +147,7 @@ export default function Home() {
         <div className="cta-section assessment-layout">
           <p className="eyebrow">Start with your current lead flow</p>
           <h2>See where your spa could make follow-up clearer.</h2>
-          <p>This short assessment helps us understand why your spa may not be getting as many new customer inquiries as you’d like, and what happens after someone contacts you. We’ll review your answers and follow up about the assessment and pilot.</p>
+          <p>Tell us how new customers find your spa, how you follow up and book them, and which tools you use. We’ll map the full lead-to-booking flow, identify gaps, and share practical next steps.</p>
           <AssessmentForm />
           <p className="privacy-inline">Your answers stay in this page until submission and are not saved in your browser. Read the <a href="/privacy">privacy notice</a>.</p>
         </div>

@@ -129,7 +129,7 @@ export default function Home() {
         <div className="section-heading">
           <p className="eyebrow">Relevant operator experience</p>
           <h2>Hundreds of executive meetings. Now applied to local growth.</h2>
-          <p>Nate has experience generating hundreds of meetings with executives at companies including Nike, Forever 21, and Salesforce. We adapt that approach for clinics and spas: define clear customer profiles, then craft highly personalized, targeted messages across channels like social, email, WhatsApp, and LINE.</p>
+          <p>The team has experience generating hundreds of meetings with decision-makers at companies including Nike, Forever 21, and Salesforce. We adapted that approach for clinics and spas: defining clear customer profiles, then crafting highly personalized, targeted messages across channels like social, email, WhatsApp, and LINE.</p>
         </div>
         <figure className="experience-editorial-image">
           <img

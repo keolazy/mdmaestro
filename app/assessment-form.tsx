@@ -8,7 +8,7 @@ import Cal from "@calcom/embed-react";
 const consentCopy = "I agree that MDMaestro may use these details to respond to this assessment and contact me about the pilot.";
 const steps = ["Your spa", "Lead sources", "Follow-up", "Systems & booking", "Inquiry volume & value", "Your details"];
 const leadSourceOptions = ["Google Search or Maps", "Instagram", "TikTok", "Facebook", "LINE", "WhatsApp", "Paid ads", "Returning customers", "Referrals", "Walk-ins", "Other"];
-const gapOptions = ["Replies take too long", "Follow-up is inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "We are not sure what is working", "Other"];
+const gapOptions = ["Follow-up is slow or inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "Customers book but do not show up", "We are not sure what is working", "Other"];
 const leadTrackingOptions = ["CRM", "Spreadsheet", "POS system", "Booking/calendar app", "LINE or WhatsApp chats", "No consistent lead tracking", "Other"];
 const bookingChannels = ["LINE", "WhatsApp", "Neither"];
 const calBookingPath = process.env.NEXT_PUBLIC_CALCOM_BOOKING_PATH?.trim().replace(/^\/+|\/+$/g, "") || "nate-k-xw6mew/15min";

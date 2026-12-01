@@ -4,7 +4,7 @@ import { submitAssessment, PipedriveError, type Assessment } from "../../pipedri
 
 const maxBodyBytes = 16_384;
 const leadSourceOptions = new Set(["Google Search or Maps", "Instagram", "TikTok", "Facebook", "LINE", "WhatsApp", "Paid ads", "Returning customers", "Referrals", "Walk-ins", "Other"]);
-const gapOptions = new Set(["Replies take too long", "Follow-up is inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "We are not sure what is working", "Other"]);
+const gapOptions = new Set(["Follow-up is slow or inconsistent", "Some inquiries get missed", "Customers do not complete bookings", "Customers book but do not show up", "We are not sure what is working", "Other"]);
 const leadTrackingOptions = new Set(["CRM", "Spreadsheet", "POS system", "Booking/calendar app", "LINE or WhatsApp chats", "No consistent lead tracking", "Other"]);
 const bookingChannels = new Set(["LINE", "WhatsApp", "Neither"]);
 const contactMethods = new Set(["WhatsApp", "LINE", "Email"]);

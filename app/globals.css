@@ -1245,6 +1245,51 @@ h3 {
   .home-page .process-card + .process-card { border-left: 0; padding-left: 0; }
 }
 
+.home-page figure { margin: 0; }
+.home-clinic-photo {
+  margin: 0 auto clamp(72px, 9vw, 120px) !important;
+  max-width: 1280px;
+  padding-inline: clamp(18px, 4vw, 64px);
+}
+.home-clinic-photo img {
+  display: block;
+  height: clamp(280px, 42vw, 540px);
+  object-fit: cover;
+  object-position: center 54%;
+  width: 100%;
+}
+.home-page figure figcaption {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+  padding-top: 9px;
+  text-transform: uppercase;
+}
+.home-page .experience-layout {
+  align-items: center;
+  display: grid;
+  gap: clamp(32px, 6vw, 80px);
+  grid-template-columns: 1fr .9fr;
+}
+.home-page .experience-layout .section-heading { max-width: 680px; }
+.experience-editorial-image img {
+  display: block;
+  height: clamp(280px, 31vw, 410px);
+  object-fit: cover;
+  object-position: center 54%;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .home-page .experience-layout { grid-template-columns: 1fr; }
+  .home-clinic-photo { margin-bottom: 72px !important; }
+}
+
+@media (max-width: 560px) {
+  .home-clinic-photo img { height: 270px; }
+  .experience-editorial-image img { height: 260px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .signal-dash,
   .signal-pulse,

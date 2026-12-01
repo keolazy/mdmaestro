@@ -51,6 +51,7 @@
 .number { padding-top: 8px; color: var(--olive); font-size: 11px; }
 .offeringList p { margin-top: 9px; font-size: 14px; }
 .commitment { background: var(--charcoal); color: var(--ivory); }
+.commitment h2 { color: var(--ivory); }
 .commitment em { color: #c6ccb5; }
 .commitment .section { padding-block: 90px; }
 .commitmentList { margin-top: 38px; padding: 0; list-style: none; }

@@ -89,7 +89,7 @@ export default function Home() {
       <section className="section process-section" id="how-it-works">
         <div className="section-heading">
           <p className="eyebrow">A simple lead-to-booking workflow</p>
-          <h2>More new leads. More repeat visits. Fewer missed bookings</h2>
+          <h2>More Leads. More repeat visits. Fewer missed bookings</h2>
           <p>Bring in leads through content, re-engage past customers, and use CRM workflows with AI-assisted follow-up to catch gaps before they cost you a booking.</p>
         </div>
         <div className="process-grid">

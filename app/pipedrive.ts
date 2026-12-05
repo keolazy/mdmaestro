@@ -78,7 +78,7 @@ async function request<T>(path: string, method = "GET", body?: unknown): Promise
   }
 }
 
-type ApiEntity = { id?: number | string; name?: string; title?: string; email?: string | Array<{ value?: string }>; phone?: string | Array<{ value?: string }>; emails?: Array<{ value?: string }>; phones?: Array<{ value?: string }>; content?: string; subject?: string; note?: string };
+type ApiEntity = { id?: number | string; name?: string; title?: string; email?: string | Array<{ value?: string }>; phone?: string | Array<{ value?: string }>; emails?: Array<{ value?: string }>; phones?: Array<{ value?: string }>; content?: string; subject?: string; note?: string; due_date?: string; due_time?: string; duration?: string; done?: boolean; type?: string };
 type ApiResult = { data?: ApiEntity | ApiEntity[] | { items?: ApiEntity[] }; additional_data?: { pagination?: { more_items_in_collection?: boolean; next_start?: number } } };
 function items(result: ApiResult): ApiEntity[] {
   if (Array.isArray(result.data)) return result.data;
@@ -230,9 +230,42 @@ export async function syncCalBooking(submissionId: string, triggerEvent: string,
   const matchingLeads = candidates.filter((candidate) => candidate.title?.includes(marker));
   if (matchingLeads.length !== 1) throw new PipedriveError("retryable");
   const leadId = idOf(matchingLeads[0]);
-  const result = await request<ApiResult>(`/api/v1/notes?lead_id=${encodeURIComponent(String(leadId))}&limit=100`);
+  const [activityResult, noteResult] = await Promise.all([
+    request<ApiResult>(`/api/v2/activities?lead_id=${encodeURIComponent(String(leadId))}&limit=500`),
+    request<ApiResult>(`/api/v1/notes?lead_id=${encodeURIComponent(String(leadId))}&limit=100`),
+  ]);
+  const activitySubject = `Cal.com meeting [ref:${submissionId}]`;
+  const meetingActivity = items(activityResult).find((activity) => activity.subject === activitySubject);
+  const startsAt = new Date(booking.startTime);
+  const endsAt = new Date(booking.endTime);
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt <= startsAt) throw new PipedriveError("rejected");
+  const timeZone = booking.attendeeTimeZone || "UTC";
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(startsAt);
+  const part = (type: string) => parts.find((entry) => entry.type === type)?.value ?? "";
+  const dueDate = `${part("year")}-${part("month")}-${part("day")}`;
+  const dueTime = `${part("hour")}:${part("minute")}`;
+  const durationMinutes = Math.round((endsAt.getTime() - startsAt.getTime()) / 60_000);
+  const meetingPayload = {
+    subject: activitySubject,
+    type: "meeting",
+    lead_id: leadId,
+    due_date: dueDate,
+    due_time: dueTime,
+    duration: `${String(Math.floor(durationMinutes / 60)).padStart(2, "0")}:${String(durationMinutes % 60).padStart(2, "0")}`,
+    done: triggerEvent === "BOOKING_CANCELLED",
+    note: `Cal.com booking UID: ${booking.uid}. Status: ${triggerEvent === "BOOKING_CANCELLED" ? "CANCELLED" : booking.status}. Time zone: ${timeZone}.`,
+  };
+  if (meetingActivity?.id !== undefined) {
+    await request(`/api/v2/activities/${encodeURIComponent(String(meetingActivity.id))}`, "PATCH", meetingPayload);
+  } else {
+    await request("/api/v2/activities", "POST", meetingPayload);
+  }
+
   const eventMarker = `Cal.com event: ${triggerEvent} / ${booking.uid} / ${createdAt}`;
-  if (items(result).some((note) => typeof note.content === "string" && note.content.includes(escapeHtml(eventMarker)))) return;
+  if (items(noteResult).some((note) => typeof note.content === "string" && note.content.includes(escapeHtml(eventMarker)))) return;
   const lines = [
     eventMarker,
     `Booking: ${booking.title}`,

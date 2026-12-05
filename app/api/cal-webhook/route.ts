@@ -72,7 +72,11 @@ export async function POST(request: Request) {
   try {
     await syncCalBooking(submissionId, triggerEvent, createdAt, booking);
     return Response.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("Cal webhook sync failed", {
+      triggerEvent,
+      kind: error instanceof Error && "kind" in error ? error.kind : "unknown",
+    });
     return Response.json({ error: "Booking could not be synced yet." }, { status: 503, headers: { "Retry-After": "60" } });
   }
 }

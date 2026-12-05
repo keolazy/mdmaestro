@@ -11,7 +11,7 @@ const contactMethods = new Set(["WhatsApp", "LINE", "Email"]);
 const contactTimes = new Set(["No preference", "Morning", "Afternoon", "Evening"]);
 const inquiryRanges = new Set(["", "0–20", "21–50", "51–100", "101–250", "More than 250", "Not sure"]);
 const utmKeys = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]);
-const payloadKeys = new Set(["submissionId", "spaName", "area", "leadSources", "otherLeadSource", "gaps", "leadTrackingMethods", "crmName", "spreadsheetName", "posName", "bookingSystemName", "otherLeadTrackingMethod", "bookingChannels", "inquiryRange", "firstVisitRevenue", "contactName", "email", "phone", "lineContact", "contactMethod", "contactTime", "consent", "utm", "website"]);
+const payloadKeys = new Set(["submissionId", "spaName", "spaWebsite", "area", "leadSources", "otherLeadSource", "gaps", "leadTrackingMethods", "crmName", "spreadsheetName", "posName", "bookingSystemName", "otherLeadTrackingMethod", "bookingChannels", "inquiryRange", "firstVisitRevenue", "contactName", "email", "phone", "lineContact", "contactMethod", "contactTime", "consent", "utm", "website"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[+\d().\s-]+$/;
@@ -63,6 +63,17 @@ function parseSubmission(value: unknown): Assessment {
   if (!uuidPattern.test(submissionId)) throw new InvalidSubmission();
   if (!Array.isArray(body.leadSources) || body.leadSources.length < 1 || body.leadSources.length > leadSourceOptions.size || body.leadSources.some((source) => typeof source !== "string" || !leadSourceOptions.has(source)) || new Set(body.leadSources).size !== body.leadSources.length) throw new InvalidSubmission();
   const spaName = string(body.spaName, 120, true);
+  let spaWebsite = string(body.spaWebsite, 255);
+  if (spaWebsite) {
+    const candidate = /^https?:\/\//i.test(spaWebsite) ? spaWebsite : `https://${spaWebsite}`;
+    try {
+      const parsed = new URL(candidate);
+      if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) throw new InvalidSubmission();
+      spaWebsite = parsed.toString();
+    } catch {
+      throw new InvalidSubmission();
+    }
+  }
   const area = string(body.area, 120, true);
   const otherLeadSource = string(body.otherLeadSource, 120);
   if (body.leadSources.includes("Other") !== Boolean(otherLeadSource)) throw new InvalidSubmission();
@@ -103,7 +114,7 @@ function parseSubmission(value: unknown): Assessment {
     if (raw.trim()) utm[key] = raw.trim();
   }
   return {
-    submissionId, spaName, area, leadSources: body.leadSources as string[], otherLeadSource,
+    submissionId, spaName, spaWebsite, area, leadSources: body.leadSources as string[], otherLeadSource,
     gaps, leadTrackingMethods, crmName, spreadsheetName, posName, bookingSystemName, otherLeadTrackingMethod,
     bookingChannels: body.bookingChannels as string[], inquiryRange, firstVisitRevenue,
     contactName, email, phone, lineContact, contactMethod, contactTime, utm,

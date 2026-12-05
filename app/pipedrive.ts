@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 export type Assessment = {
   submissionId: string;
   spaName: string;
+  spaWebsite: string;
   area: string;
   leadSources: string[];
   otherLeadSource: string;
@@ -149,6 +150,7 @@ function makeNote(input: Assessment): string {
   const lines = [
     `Submission reference: ${input.submissionId}`,
     `Spa: ${input.spaName || "Not provided"}`,
+    `Website: ${input.spaWebsite || "Not provided"}`,
     `Bangkok area: ${input.area}`,
     `Main lead sources: ${input.leadSources.join(", ")}${input.otherLeadSource ? ` (Other: ${input.otherLeadSource})` : ""}`,
     `Follow-up challenges: ${input.gaps.join(", ")}`,

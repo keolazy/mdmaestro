@@ -22,7 +22,7 @@ const phoneCodes = [
 const calBookingPath = process.env.NEXT_PUBLIC_CALCOM_BOOKING_PATH?.trim().replace(/^\/+|\/+$/g, "") || "nate-k-xw6mew/15min";
 
 type Answers = {
-  spaName: string; area: string; leadSources: string[]; otherLeadSource: string; gaps: string[];
+  spaName: string; spaWebsite: string; area: string; leadSources: string[]; otherLeadSource: string; gaps: string[];
   leadTrackingMethods: string[]; crmName: string; spreadsheetName: string; posName: string; bookingSystemName: string; otherLeadTrackingMethod: string;
   bookingChannels: string[]; inquiryRange: string; firstVisitRevenue: string; contactName: string; email: string;
   phone: string; phoneCountryCode: string; otherPhoneCountryCode: string; lineContact: string;
@@ -30,7 +30,7 @@ type Answers = {
 };
 
 const emptyAnswers: Answers = {
-  spaName: "", area: "", leadSources: [], otherLeadSource: "", gaps: [], leadTrackingMethods: [], crmName: "", spreadsheetName: "", posName: "", bookingSystemName: "", otherLeadTrackingMethod: "",
+  spaName: "", spaWebsite: "", area: "", leadSources: [], otherLeadSource: "", gaps: [], leadTrackingMethods: [], crmName: "", spreadsheetName: "", posName: "", bookingSystemName: "", otherLeadTrackingMethod: "",
   bookingChannels: [], inquiryRange: "", firstVisitRevenue: "", contactName: "", email: "", phone: "", phoneCountryCode: "+66", otherPhoneCountryCode: "", lineContact: "", contactMethod: "", contactTime: "No preference", consent: false,
 };
 
@@ -74,6 +74,15 @@ export function AssessmentForm() {
 
   function validateCurrentStep() {
     if (step === 0 && (!answers.spaName.trim() || !answers.area.trim())) return "Add your spa name and Bangkok area to continue.";
+    if (step === 0 && answers.spaWebsite.trim()) {
+      try {
+        const website = /^https?:\/\//i.test(answers.spaWebsite.trim()) ? answers.spaWebsite.trim() : `https://${answers.spaWebsite.trim()}`;
+        const parsed = new URL(website);
+        if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) return "Enter a valid website address, or leave it blank.";
+      } catch {
+        return "Enter a valid website address, or leave it blank.";
+      }
+    }
     if (step === 1 && answers.leadSources.length === 0) return "Choose at least one lead source.";
     if (step === 1 && answers.leadSources.includes("Other") && !answers.otherLeadSource.trim()) return "Type the other lead source you use.";
     if (step === 2 && answers.gaps.length === 0) return "Choose at least one follow-up challenge.";
@@ -202,8 +211,9 @@ export function AssessmentForm() {
             <div className="assessment-question" key={step}>
               {step === 0 && <>
                 {/* TODO: Add a Google Maps location picker for the spa location. */}
-                <p className="assessment-prompt">Tell us which spa and Bangkok area this is for.</p>
+                <p className="assessment-prompt">Tell us which spa this is for. A website helps us review its current customer journey.</p>
                 <label className="assessment-field">Spa or business name<input value={answers.spaName} onChange={(e) => update("spaName", e.target.value)} autoComplete="organization" /></label>
+                <label className="assessment-field">Website (if you have one)<input type="url" value={answers.spaWebsite} onChange={(e) => update("spaWebsite", e.target.value)} placeholder="https://yourspa.com" maxLength={255} autoComplete="url" /></label>
                 <label className="assessment-field">Bangkok area<input value={answers.area} onChange={(e) => update("area", e.target.value)} placeholder="e.g. Ari, Sukhumvit, Silom" /></label>
               </>}
               {step === 1 && <>
